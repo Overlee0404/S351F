@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en" id="html-lang">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Library Borrowing System</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <h1 class="logo"><span class="logo-emoji" aria-hidden="true">📚</span><span class="logo-text" data-i18n="nav.library">Library</span></h1>
+      <nav class="nav">
+        <button type="button" class="nav-btn active" data-page="dashboard" data-i18n="nav.dashboard">Dashboard</button>
+        <button type="button" class="nav-btn" data-page="books" data-i18n="nav.books">Books</button>
+        <button type="button" class="nav-btn" data-page="members" data-i18n="nav.members">Members</button>
+        <button type="button" class="nav-btn" data-page="borrow" data-i18n="nav.borrow">Borrow</button>
+        <button type="button" class="nav-btn" data-page="borrowings" data-i18n="nav.borrowings">Borrowings</button>
+        <div class="header-actions">
+          <div class="theme-switcher" title="Toggle theme">
+            <button type="button" class="theme-btn" data-theme="light" aria-label="Light theme">☀</button>
+            <button type="button" class="theme-btn" data-theme="dark" aria-label="Dark theme">☽</button>
+          </div>
+          <div class="lang-switcher">
+            <button type="button" class="lang-btn" data-lang="en" title="English">EN</button>
+            <button type="button" class="lang-btn" data-lang="zh-HK" title="繁體中文（香港）">繁中</button>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="main">
+      <section id="page-dashboard" class="page active">
+        <h2 data-i18n="nav.dashboard">Dashboard</h2>
+        <div class="stats-grid" id="stats-grid"></div>
+      </section>
+
+      <section id="page-books" class="page">
+        <h2 data-i18n="nav.books">Books</h2>
+        <div class="toolbar">
+          <input type="search" id="books-search" data-i18n-placeholder="books.searchPlaceholder" placeholder="Search books..." class="search" />
+          <button type="button" class="btn btn-primary" id="book-add-btn" data-i18n="books.addBook">Add Book</button>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr><th data-i18n="books.title">Title</th><th data-i18n="books.author">Author</th><th>ISBN</th><th data-i18n="books.available">Available</th><th data-i18n="common.actions">Actions</th></tr>
+            </thead>
+            <tbody id="books-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="page-members" class="page">
+        <h2 data-i18n="nav.members">Members</h2>
+        <div class="toolbar">
+          <input type="search" id="members-search" data-i18n-placeholder="members.searchPlaceholder" placeholder="Search members..." class="search" />
+          <button type="button" class="btn btn-primary" id="member-add-btn" data-i18n="members.addMember">Add Member</button>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr><th data-i18n="members.name">Name</th><th data-i18n="members.email">Email</th><th data-i18n="members.phone">Phone</th><th data-i18n="common.actions">Actions</th></tr>
+            </thead>
+            <tbody id="members-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="page-borrow" class="page">
+        <h2 data-i18n="borrow.title">Borrow a Book</h2>
+        <form id="borrow-form" class="form card borrow-card">
+          <label data-i18n="borrow.book">Book</label>
+          <select id="borrow-book" required></select>
+          <label data-i18n="borrow.member">Member</label>
+          <select id="borrow-member" required></select>
+          <label data-i18n="borrow.dueDays">Due in (days)</label>
+          <input type="number" id="borrow-days" value="14" min="1" max="90" />
+          <button type="submit" class="btn btn-primary" data-i18n="nav.borrow">Borrow</button>
+        </form>
+      </section>
+
+      <section id="page-borrowings" class="page">
+        <h2 data-i18n="nav.borrowings">Borrowings</h2>
+        <div class="toolbar">
+          <select id="borrowings-filter">
+            <option value="active" data-i18n="borrowings.active">Active</option>
+            <option value="overdue" data-i18n="borrowings.overdue">Overdue</option>
+            <option value="all" data-i18n="borrowings.all">All</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr><th data-i18n="borrow.book">Book</th><th data-i18n="borrow.member">Member</th><th data-i18n="borrowings.borrowed">Borrowed</th><th data-i18n="borrowings.due">Due</th><th data-i18n="borrowings.status">Status</th><th data-i18n="borrowings.action">Action</th></tr>
+            </thead>
+            <tbody id="borrowings-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modals -->
+  <div id="modal-backdrop" class="modal-backdrop hidden"></div>
+  <div id="modal-book" class="modal hidden">
+    <div class="modal-content">
+      <h3 id="modal-book-title" data-i18n="books.addBook">Add Book</h3>
+      <form id="form-book">
+        <input type="hidden" id="book-id" />
+        <label data-i18n="books.titleRequired">Title *</label>
+        <input type="text" id="book-title" required />
+        <label data-i18n="books.authorRequired">Author *</label>
+        <input type="text" id="book-author" required />
+        <label>ISBN</label>
+        <input type="text" id="book-isbn" />
+        <label data-i18n="books.copies">Copies</label>
+        <input type="number" id="book-copies" value="1" min="1" />
+        <div class="modal-actions">
+          <button type="button" class="btn" data-close data-i18n="common.cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" data-i18n="common.save">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div id="modal-member" class="modal hidden">
+    <div class="modal-content">
+      <h3 id="modal-member-title" data-i18n="members.addMember">Add Member</h3>
+      <form id="form-member">
+        <input type="hidden" id="member-id" />
+        <label data-i18n="members.nameRequired">Name *</label>
+        <input type="text" id="member-name" required />
+        <label data-i18n="members.emailRequired">Email *</label>
+        <input type="email" id="member-email" required />
+        <label data-i18n="members.phone">Phone</label>
+        <input type="text" id="member-phone" />
+        <div class="modal-actions">
+          <button type="button" class="btn" data-close data-i18n="common.cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" data-i18n="common.save">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
